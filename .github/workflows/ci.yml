@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -v
+
+  schema:
+    name: Schema applies to Postgres + pgvector
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: copilot_app
+          POSTGRES_PASSWORD: localdev
+          POSTGRES_DB: databricks_postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U copilot_app"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: localdev
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply the schema twice to check it can be re-run
+        run: |
+          for i in 1 2; do
+            for f in sql/01_schema.sql sql/02_context_chunks.sql; do
+              psql -h localhost -U copilot_app -d databricks_postgres -v ON_ERROR_STOP=1 -f "$f"
+            done
+          done
