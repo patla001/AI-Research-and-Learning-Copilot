@@ -1,5 +1,11 @@
 # Reading Route: AI Research and Learning Copilot
 
+[![CI](https://github.com/patla001/AI-Research-and-Learning-Copilot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/patla001/AI-Research-and-Learning-Copilot/actions/workflows/ci.yml)
+![Databricks](https://img.shields.io/badge/Databricks-Apps%20%2B%20Lakebase-FF3621?logo=databricks&logoColor=white)
+![Postgres](https://img.shields.io/badge/Postgres-pgvector-4169E1?logo=postgresql&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 **Reading Route turns "I want to learn X" into a reading path through the research.**
 You set a learning goal, and it:
 
@@ -21,6 +27,17 @@ You set a learning goal, and it:
 > started again ([DEPLOY.md → Pause and resume](DEPLOY.md#pause-and-resume)).
 
 ---
+
+## Engineering highlights
+
+| Area | What was built |
+|---|---|
+| **Ingestion** | OpenAlex API to Postgres with upserts, gzip handling and limits on paid downloads |
+| **Data model** | 10 tables with foreign keys, uniqueness rules and per-user access in every query |
+| **Freshness** | Content hashes remove outdated embeddings when the source text changes |
+| **Retrieval** | pgvector search with a per-paper cap, so one long paper can't dominate an answer |
+| **Trust** | Every citation in an answer is checked against what was actually retrieved |
+| **Testing** | 30 unit tests, plus a 48-check run against the deployed app ([results](#verification)) |
 
 ## How it works
 
